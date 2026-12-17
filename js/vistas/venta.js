@@ -34,7 +34,11 @@
   //   "libre"    -> "tal como está", fuera del catálogo: el nombre escrito (en descripcion); rubro y marca opcionales
   //   null       -> todavía sin elegir
   // y además { descripcion, cantidad, monto }.
-  function crear(cont, localId, venta = {}) {
+  function crear(lugar, localId, venta = {}) {
+    // Cada formulario va en un contenedor nuevo. "lugar" (Cargar, Lo piensan) se reutiliza en cada venta: si los
+    // eventos se escucharan ahí, los del formulario anterior seguirían activos y la venta siguiente no se guardaba.
+    const cont = document.createElement("div");
+    lugar.replaceChildren(cont);
     venta = { ...venta };
     const marcas = () => opcionesDe(localId, "marca");
     const modoDe = i => (i.modo !== undefined ? i.modo : i.catalogo ? "catalogo" : i.rubro_id ? "libre" : null);
@@ -96,6 +100,8 @@
           },
           alCambiar: () => redibujar(i, ".bp-input"),
         });
+        // Lo escrito sin elegir de la lista no se pierde al agregar o quitar otro artículo
+        if (!it.modo && it.buscado) a.querySelector(".bp-input").value = it.buscado;
       });
       pintarTotal();
     }
@@ -108,6 +114,7 @@
         if (it.modo === "libre" && a.querySelector("[data-rubro]")) it.rubro_id = rb ? Number(rb.dataset.rubro) : null;   // si no hay pastillas de rubro, se conserva el que tuviera
         const ms = a.querySelector("[data-marca]");
         if (ms) it.marca_id = ms.value ? Number(ms.value) : null;
+        it.buscado = it.modo ? "" : a.querySelector(".bp-input")?.value || "";
         it.descripcion = a.querySelector("[data-desc]").value.trim();
         it.cantidad = Number(a.querySelector("[data-cant]").value);
         it.monto = leerMonto(a.querySelector("[data-monto]").value);
